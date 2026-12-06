@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+
+# SQLite databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# Claude Code: local settings and hook cache
+.claude/settings.local.json
+.claude/.cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
