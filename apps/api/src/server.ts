@@ -1,8 +1,12 @@
+import { fileURLToPath } from 'node:url';
 import { buildApp } from './app';
 import { createDb } from './db/client';
 
+// apps/api/dev.db, whatever directory the server is started from.
+const defaultDbFile = fileURLToPath(new URL('../dev.db', import.meta.url)).replace(/\\/g, '/');
+
 const port = Number(process.env.PORT ?? 3001);
-const databaseUrl = process.env.DATABASE_URL ?? 'file:dev.db';
+const databaseUrl = process.env.DATABASE_URL ?? `file:${defaultDbFile}`;
 
 const db = await createDb(databaseUrl);
 const app = await buildApp({

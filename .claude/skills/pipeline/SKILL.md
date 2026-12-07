@@ -14,9 +14,9 @@ then `✔ checks green`), so the run reads like a CI log.
 
 ## Stage 1/4: checks (CI)
 
-Run `pnpm check` (Prettier check, ESLint, typecheck, Vitest).
+Run `bun run check` (Prettier check, ESLint, typecheck, Vitest).
 
-- On failure: run `pnpm format` if only formatting failed. Otherwise fix the root cause
+- On failure: run `bun run format` if only formatting failed. Otherwise fix the root cause
   (never skip, weaken or delete tests), and re-run. After 2 failed fix attempts, stop and
   report the failures. Do not continue to review.
 
@@ -27,7 +27,7 @@ Launch the `code-reviewer` agent (Agent tool, `subagent_type: "code-reviewer"`) 
 
 ## Stage 3/4: address review
 
-- **Blockers**: fix each one, then re-run `pnpm check`.
+- **Blockers**: fix each one, then re-run `bun run check`.
 - **Should fix** and **Nits**: do not apply them. List them for the user, who decides.
 - Show the user the reviewer's verdict and the list of what you fixed, in a few lines.
 

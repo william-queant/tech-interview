@@ -1,13 +1,17 @@
 # Tech interview: full-stack TypeScript monorepo
 
-A Fastify API and a React app sharing one set of Zod schemas, in a pnpm workspace.
+A Fastify API and a React app sharing one set of Zod schemas, in a Bun workspace.
 
 ## Quick start
 
+Requires [Bun](https://bun.sh) ≥ 1.2 and Node ≥ 22 (Vitest, ESLint and Vite run on Node).
+
 ```bash
-pnpm install
-pnpm dev          # API on http://localhost:3001, web on http://localhost:5173
+bun install
+bun run dev       # API on http://localhost:3001, web on http://localhost:5173
 ```
+
+> Use `bun run test`, not `bun test`: the second one is Bun's own test runner, and this repo uses Vitest.
 
 Open http://localhost:5173. The example `tasks` feature lists, creates, toggles and deletes tasks.
 
@@ -32,14 +36,14 @@ Request flow: `TaskList form → useCreateTask → POST /api/tasks → Zod valid
 
 ## Scripts
 
-| Command                        | What it does                                       |
-| ------------------------------ | -------------------------------------------------- |
-| `pnpm dev`                     | Run the API and web app in watch mode              |
-| `pnpm check`                   | Format check, lint, typecheck, all tests (CI gate) |
-| `pnpm test`                    | All unit tests (Vitest)                            |
-| `pnpm --filter api test:watch` | API tests in watch mode                            |
-| `pnpm db:generate`             | Generate a migration after editing the DB schema   |
-| `pnpm --filter web build`      | Production build of the web app                    |
+| Command                           | What it does                                       |
+| --------------------------------- | -------------------------------------------------- |
+| `bun run dev`                     | Run the API (Bun) and web app (Vite) in watch mode |
+| `bun run check`                   | Format check, lint, typecheck, all tests (CI gate) |
+| `bun run test`                    | All unit tests (Vitest)                            |
+| `bun run --filter api test:watch` | API tests in watch mode                            |
+| `bun run db:generate`             | Generate a migration after editing the DB schema   |
+| `bun run build`                   | Production build of the web app                    |
 
 ## Quality pipeline
 
@@ -49,14 +53,14 @@ Request flow: `TaskList form → useCreateTask → POST /api/tasks → Zod valid
 | Typecheck + tests     | end of each Claude turn    | `.claude/hooks/verify-on-stop.mjs`                    |
 | Pre-commit            | `git commit`               | simple-git-hooks: lint-staged, typecheck, tests       |
 | Code review           | `/pipeline` in Claude Code | `code-reviewer` agent on the diff, then commit        |
-| CI                    | push / pull request        | GitHub Actions: `pnpm check` + web build              |
+| CI                    | push / pull request        | GitHub Actions: `bun run check` + web build           |
 
 ## Adding a feature
 
 Mirror the `tasks` feature, from the contract outward:
 
 1. Schema in `packages/shared/src/<feature>.ts`
-2. Table in `apps/api/src/db/schema.ts`, then `pnpm db:generate`
+2. Table in `apps/api/src/db/schema.ts`, then `bun run db:generate`
 3. Repository + routes + tests in `apps/api/src/<feature>/`, registered in `app.ts`
 4. Query hooks + component + tests in `apps/web/src/features/<feature>/`
 

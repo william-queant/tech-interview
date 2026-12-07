@@ -12,8 +12,8 @@ automatic formatting, linting, type checking, unit tests and code review.
 
 | Topic        | Choice                                                                                   | Why                                                            |
 | ------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Monorepo     | pnpm workspaces, no Turborepo/Nx                                                         | Nothing extra to explain                                       |
-| Backend      | Fastify 5 + TypeScript, run with `tsx watch`                                             | Light, fast to write live                                      |
+| Monorepo     | Bun workspaces (package manager + script runner), no Turborepo/Nx                        | Fast installs, nothing extra to explain                        |
+| Backend      | Fastify 5 + TypeScript, run with `bun --watch` (from the repo root, to watch `shared`)   | Light, fast to write live, no TS build step                    |
 | Validation   | Zod schemas in `packages/shared`, Fastify Zod type provider                              | One schema validates the API and types the UI                  |
 | Database     | SQLite via libsql + Drizzle ORM                                                          | No Docker, prebuilt Windows binaries, Postgres later if needed |
 | Frontend     | React 19 + Vite + TanStack Query + Tailwind v4                                           | Common, fast to style and fetch                                |
@@ -39,13 +39,14 @@ Example feature: `tasks` CRUD (`id`, `title`, `done`, `createdAt`), from end to 
 | Unit tests (CI)       | Claude Code `Stop` hook when Claude finishes a turn with code changes | `typecheck` + `test`; failures block Claude until fixed (one retry)    |
 | Pre-commit gate       | git `pre-commit` hook                                                 | lint-staged, typecheck, tests                                          |
 | Code review (PR)      | `/pipeline` skill                                                     | full checks, then the `code-reviewer` agent on the diff, then a commit |
-| CI                    | GitHub Actions                                                        | `pnpm check` on push and pull request                                  |
+| CI                    | GitHub Actions                                                        | `bun run check` on push and pull request                               |
 
 Productivity helpers: `/new-feature <name>` skill (scaffolds an end-to-end feature from
 the `tasks` example) and a `test-writer` agent.
 
 ## Acceptance
 
-- `pnpm install`, `pnpm dev` start both apps; the UI lists, creates, toggles and deletes tasks.
-- `pnpm check` (format, lint, typecheck, test) passes.
+- `bun install`, `bun run dev` start both apps; the UI lists, creates, toggles and deletes tasks.
+- `bun run check` (format, lint, typecheck, test) passes.
+- Tests stay on Vitest (jsdom for the web app); `bun test` is guarded with a helpful error.
 - Hooks, skills and agents load in Claude Code.

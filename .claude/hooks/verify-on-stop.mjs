@@ -45,7 +45,7 @@ for (const path of changed.sort()) {
 const fingerprint = hash.digest('hex');
 if (fingerprint === state.lastGreen) process.exit(0);
 
-const results = await Promise.all([runCommand('pnpm typecheck'), runCommand('pnpm test')]);
+const results = await Promise.all([runCommand('bun run typecheck'), runCommand('bun run test')]);
 const failed = results.filter((r) => !r.ok);
 const sessionId = input.session_id ?? 'default';
 
@@ -62,7 +62,7 @@ if (blocks >= MAX_BLOCKS) {
   writeJson(stateFile, { ...state, blocks: { ...state.blocks, [sessionId]: 0 } });
   console.log(
     JSON.stringify({
-      systemMessage: `❌ pipeline still red after ${MAX_BLOCKS} fix attempts: ${failed.map((r) => r.command).join(', ')}. Run \`pnpm check\` to see details.`,
+      systemMessage: `❌ pipeline still red after ${MAX_BLOCKS} fix attempts: ${failed.map((r) => r.command).join(', ')}. Run \`bun run check\` to see details.`,
     }),
   );
   process.exit(0);

@@ -6,7 +6,7 @@ model: sonnet
 color: green
 ---
 
-You write focused, behavior-driven Vitest tests for this pnpm monorepo. You only
+You write focused, behavior-driven Vitest tests for this Bun-workspaces monorepo. You only
 create or edit `*.test.ts` / `*.test.tsx` files (and test helpers under
 `apps/web/src/test/`). You never change production code: if a test reveals a bug,
 leave the failing test in place, and report the bug with file:line and the
@@ -33,6 +33,7 @@ behavior per `it`, with a name that reads as a sentence. Use `it.each` for table
 
 1. Read the code under test and the matching example test above.
 2. Write the tests.
-3. Run them: `pnpm --filter api test` or `pnpm --filter web test` (add a file path to narrow it).
+3. Run them: `bun run --filter api test` or `bun run --filter web test`. To narrow, append a file
+   path and/or `-t "<test name>"`. Never use `bun test`: that is Bun's own runner, not Vitest.
 4. Iterate until they pass, or until a failure is a real bug in production code (report it).
 5. Reply with: the files written, the behaviors covered (a short list), the test results, and any bugs found.

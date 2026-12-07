@@ -1,27 +1,35 @@
 # CLAUDE.md
 
-Full-stack TypeScript monorepo (pnpm workspaces), used for a live-coding technical test.
+Full-stack TypeScript monorepo (Bun workspaces), used for a live-coding technical test.
 Speed matters, and so does code the interviewer can read. Prefer the simplest thing that is correct.
 
 ## Layout
 
 - `packages/shared`: Zod schemas and inferred types. **The single source of truth for API
   contracts.** Imported as TS source by both apps (no build step).
-- `apps/api`: Fastify 5 on port 3001. `src/app.ts` builds the app (testable via `inject`),
-  `src/server.ts` listens. One folder per feature: `src/<feature>/{<feature>.repository.ts,
-<feature>.routes.ts, <feature>.routes.test.ts}`. Drizzle ORM + SQLite (libsql), schema in
-  `src/db/schema.ts`, migrations in `drizzle/` (applied at startup).
+- `apps/api`: Fastify 5 on port 3001, run by Bun in dev. `src/app.ts` builds the app (testable
+  via `inject`), `src/server.ts` listens. One folder per feature, `src/<feature>/`, holding
+  `<feature>.repository.ts`, `<feature>.routes.ts` and `<feature>.routes.test.ts`. Drizzle ORM +
+  SQLite (libsql), schema in `src/db/schema.ts`, migrations in `drizzle/` (applied at startup).
 - `apps/web`: React 19 + Vite on port 5173 (proxies `/api` to 3001), TanStack Query, Tailwind v4.
   One folder per feature: `src/features/<feature>/{<feature>.api.ts, <Name>List.tsx, *.test.tsx}`.
 - Reference feature: **`tasks`**. Mirror it for anything new (or use `/new-feature`).
 
 ## Commands
 
-- `pnpm dev`: API and web together
-- `pnpm check`: format check, lint, typecheck and all tests (the CI gate)
-- `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`
-- `pnpm --filter api test`, `pnpm --filter web test`: one app only
-- `pnpm db:generate`: create a migration after editing `apps/api/src/db/schema.ts`
+Package manager and script runner: **Bun**. Always use `bun run <script>`.
+
+- `bun run dev`: API and web together
+- `bun run check`: format check, lint, typecheck and all tests (the CI gate)
+- `bun run test`, `bun run typecheck`, `bun run lint`, `bun run format`
+- `bun run --filter api test`, `bun run --filter web test`: one app only (append a file path
+  or `-t "<name>"` to narrow it)
+- `bun run db:generate`: create a migration after editing `apps/api/src/db/schema.ts`
+- Add a dependency: `cd apps/api && bun add <pkg>` (or `bun add -d` for dev). Shared tooling
+  goes at the root.
+
+**Never run `bun test` or `bun build`.** Those are Bun's built-in test runner and bundler, not
+this repo's scripts. Tests are Vitest: `bun run test`.
 
 ## Conventions
 

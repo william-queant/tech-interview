@@ -1,0 +1,3 @@
+# Web tests need Vitest + jsdom; `bun test` would fail with DOM errors. Fail fast with a hint.
+[test]
+preload = ["../../scripts/use-vitest.ts"]

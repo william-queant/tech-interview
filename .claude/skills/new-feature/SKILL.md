@@ -21,22 +21,22 @@ assumption in one line. Do not stop to ask unless the request is ambiguous.
    `UpdateXSchema`, `XIdParamsSchema` and their inferred types. Export it from
    `packages/shared/src/index.ts`. This file is the single source of truth.
 2. **DB table**: add the table to `apps/api/src/db/schema.ts`, then run
-   `pnpm db:generate`. Check that the generated SQL in `apps/api/drizzle/` looks right.
+   `bun run db:generate`. Check that the generated SQL in `apps/api/drizzle/` looks right.
 3. **API tests first**: `apps/api/src/<name>/<name>.routes.test.ts`
    (mirror `tasks.routes.test.ts`). Cover list, create, get, update, delete, 400 and 404.
 4. **Repository**: `apps/api/src/<name>/<name>.repository.ts`.
 5. **Routes**: `apps/api/src/<name>/<name>.routes.ts`. Validate with the shared schemas,
    throw `NotFoundError` for missing rows, and register it in `apps/api/src/app.ts` next to `tasksRoutes`.
-6. Run `pnpm --filter api test` until green.
+6. Run `bun run --filter api test` until green.
 7. **Web data hooks**: `apps/web/src/features/<name>/<name>.api.ts` (TanStack Query,
    invalidate the list query on every mutation).
 8. **Web UI**: `apps/web/src/features/<name>/<Name>List.tsx` and its
    `<Name>List.test.tsx` (use `renderWithClient` + `mockFetch`). Mount the component in
    `apps/web/src/App.tsx`.
-9. Run `pnpm check` and fix until green.
+9. Run `bun run check` and fix until green.
 
 ## Done means
 
-- `pnpm check` passes (format, lint, typecheck, tests).
+- `bun run check` passes (format, lint, typecheck, tests).
 - Reply with a 3-line summary: endpoints added, UI added, tests added.
   Suggest `/pipeline` to review and commit.

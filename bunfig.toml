@@ -1,0 +1,3 @@
+# `bun test` is Bun's built-in runner; this repo's tests are Vitest. Fail fast with a hint.
+[test]
+preload = ["./scripts/use-vitest.ts"]
