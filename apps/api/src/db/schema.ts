@@ -1,10 +1,3 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-
-export const tasks = sqliteTable('tasks', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  title: text('title').notNull(),
-  done: integer('done', { mode: 'boolean' }).notNull().default(false),
-  createdAt: text('created_at')
-    .notNull()
-    .$defaultFn(() => new Date().toISOString()),
-});
+// Drizzle tables. Add one per feature, then run `bun run db:generate`.
+// Example table: .claude/skills/new-feature/reference/api/schema.ts
+export {};

@@ -13,7 +13,8 @@ bun run dev       # API on http://localhost:3001, web on http://localhost:5173
 
 > Use `bun run test`, not `bun test`: the second one is Bun's own test runner, and this repo uses Vitest.
 
-Open http://localhost:5173. The example `tasks` feature lists, creates, toggles and deletes tasks.
+Open http://localhost:5173: the app starts as an empty page, ready for whatever gets built.
+The API answers `GET /api/health`.
 
 ## Structure
 
@@ -21,14 +22,14 @@ Open http://localhost:5173. The example `tasks` feature lists, creates, toggles 
 apps/
   api/            Fastify 5 + Drizzle ORM + SQLite (libsql)
     src/app.ts      buildApp(): plugins, error handler, routes (testable with inject)
+    src/errors.ts   NotFoundError + errorHandler (shared error shape)
     src/server.ts   starts the server
     src/db/         schema + client (migrations applied at startup)
-    src/tasks/      feature folder: repository, routes, tests
     drizzle/        generated SQL migrations
   web/            React 19 + Vite + TanStack Query + Radix Themes + Zustand
     src/lib/api.ts         typed fetch wrapper
     src/components/        shared components (root ErrorBoundary)
-    src/features/tasks/    query hooks, Zustand store (persisted filter), components, tests
+    src/test/              test helpers: renderWithClient, mockFetch, jsdom polyfills
 packages/
   shared/         Zod schemas + types: the API contract used by both apps
 docs/
@@ -36,7 +37,7 @@ docs/
 .claude/          Claude Code hooks, skills and agents (see below)
 ```
 
-Request flow: `TaskList form → useCreateTask → POST /api/tasks → Zod validation → repository → SQLite`.
+Request flow of a feature: `form → useCreateX → POST /api/x → Zod validation → repository → SQLite`.
 
 ## Scripts
 
@@ -61,7 +62,9 @@ Request flow: `TaskList form → useCreateTask → POST /api/tasks → Zod valid
 
 ## Adding a feature
 
-Mirror the `tasks` feature, from the contract outward:
+Each feature gets one folder per app. Mirror the tested `tasks` reference feature in
+[.claude/skills/new-feature/reference/](.claude/skills/new-feature/reference/), from the
+contract outward:
 
 1. Schema in `packages/shared/src/<feature>.ts`
 2. Table in `apps/api/src/db/schema.ts`, then `bun run db:generate`
@@ -87,7 +90,7 @@ ESLint enforces part of the house style: no `else`, no nested ternaries, spread 
 
 | Type it               | What it does                                                        |
 | --------------------- | ------------------------------------------------------------------- |
-| `/new-feature <name>` | Full-stack feature (schema, DB, API, UI, tests), mirroring `tasks`  |
+| `/new-feature <name>` | Full-stack feature (schema, DB, API, UI, tests) from the reference  |
 | `/mockup`             | Design a screen in Figma with Radix, or build a Figma frame in code |
 | `/pipeline`           | Checks, code review, then a commit. Only you can start it           |
 | `/walkthrough`        | Talking points to explain the changes. Only you can start it        |

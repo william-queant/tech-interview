@@ -17,8 +17,9 @@ observed versus expected result.
 Read `docs/coding-practices.md` §20 (Tests) first: it holds every testing rule and pattern
 (API with `createDb(':memory:')` + `app.inject()`, web with `renderWithClient` + `mockFetch`,
 Radix roles, Zustand resets, state machine tables, what to cover). Test code follows the rest
-of that file too. The example tests are `apps/api/src/tasks/tasks.routes.test.ts` and
-`apps/web/src/features/tasks/TaskList.test.tsx`.
+of that file too. The example tests are `tasks.routes.test.ts` and `TaskList.test.tsx` in
+`.claude/skills/new-feature/reference/`, plus `apps/api/src/app.test.ts` and
+`apps/web/src/components/ErrorBoundary.test.tsx` in the app.
 
 ## Workflow
 

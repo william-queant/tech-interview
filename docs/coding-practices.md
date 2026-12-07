@@ -4,6 +4,9 @@
 commands, automation). Skills are procedures and agents are roles: they point to sections here
 instead of repeating them. These rules win over any skill and over general best-practice advice.
 
+Examples named `tasks.*` or `TaskList*` are in the reference feature,
+`.claude/skills/new-feature/reference/` (the app itself starts empty).
+
 When a new practice comes up, add it here, once. If ESLint can enforce it, add the rule to
 `eslint.config.js` too.
 
@@ -104,7 +107,7 @@ const result = (HANDLERS[format] ?? parseText)(input);
 - **Default case.** Use `??`. It falls back only on `null`/`undefined`. Use `||` only when `''`,
   `0` and `false` should fall back too.
 - **Keys from a closed union.** With `Record<Union, …>`, TypeScript requires every key, so you
-  need no default. See `FILTERS` in `apps/web/src/features/tasks/TaskList.tsx`.
+  need no default. See `FILTERS` in the reference `TaskList.tsx`.
 - **Keys from outside** (user input, the URL, an API): look them up with
   `Object.hasOwn(MAP, key)` or a `Map`. Otherwise a key like `constructor` matches the object's
   prototype.
@@ -379,7 +382,7 @@ function handleKeyDown(event: React.KeyboardEvent) {
   Arrange, act, assert, separated by blank lines. `it.each` for tables of inputs.
 - Cover the unhappy paths: 400, 404, 409, empty state, API error state, and the boundaries (min
   and max length, zero, duplicates).
-- **API** (pattern: `tasks.routes.test.ts`): `buildApp({ db: await createDb(':memory:') })` in
+- **API** (patterns: `tasks.routes.test.ts`, and `apps/api/src/app.test.ts` for error handling): `buildApp({ db: await createDb(':memory:') })` in
   `beforeEach`, `app.inject()` for requests, `app.close()` in `afterEach`. Fresh DB per test,
   no ports, no repository mocks.
 - **Web** (pattern: `TaskList.test.tsx`): `renderWithClient()` + `mockFetch()` from

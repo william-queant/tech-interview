@@ -31,7 +31,10 @@ section instead (for example "rule 2", "§14").
   `<feature>.api.ts`, an optional `<feature>.store.ts`, `<Name>List.tsx` and its tests. Shared
   components in `src/components/` (the root `ErrorBoundary`), the fetch wrapper in
   `src/lib/api.ts`, test helpers in `src/test/`.
-- Reference feature: **`tasks`**. Mirror it for anything new (or use `/new-feature`).
+- **The app starts empty**: an empty page, and an API with only `GET /api/health`. The
+  reference feature **`tasks`** (full CRUD, tested) lives in
+  `.claude/skills/new-feature/reference/`, outside the build. Mirror it for anything new, or
+  use `/new-feature`.
 
 ## Commands
 
