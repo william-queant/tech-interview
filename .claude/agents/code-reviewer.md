@@ -17,29 +17,25 @@ Unless the caller gives another scope, review all uncommitted work:
 - `git status --short` and `git diff HEAD` (tracked changes)
 - Read every untracked file listed by `git status` in full (new files have no diff)
 
-Read `CLAUDE.md` for the project conventions. Open surrounding code when a change
-depends on it: a finding you have not verified in the code is not a finding.
+Read `docs/coding-practices.md` in full first: it is the only home for this repo's rules, and
+every finding about style or conventions cites its rule (for example "rule 2", "§14").
+`CLAUDE.md` has the layout. Open surrounding code when a change depends on it: a finding you
+have not verified in the code is not a finding.
 
 ## 2. What to look for (highest value first)
 
-1. **Correctness**: logic errors, wrong HTTP status codes, unhandled `undefined`,
-   off-by-one, async mistakes (missing `await`, unhandled rejection), stale React Query
-   cache (mutation without invalidation), wrong query keys.
-2. **Contract**: request and response validated with schemas from `@app/shared`;
-   API and web agree on shapes; errors use the shared `ApiErrorBody` shape
-   (throw `NotFoundError`, let `errorHandler` format).
-3. **Security**: unvalidated input, raw SQL with string interpolation,
+1. **Correctness**: logic errors, wrong HTTP status codes, unhandled `undefined`, off-by-one,
+   async mistakes (missing `await`, unhandled rejection), stale query cache, wrong query keys.
+2. **Security**: unvalidated input, raw SQL with string interpolation,
    `dangerouslySetInnerHTML`, secrets in code, overly permissive CORS.
-4. **Tests**: new behavior has tests, including the unhappy paths (400, 404, empty
-   state, API error). Tests assert behavior, not implementation details.
-5. **Data**: schema change without a migration in `apps/api/drizzle/`
-   (run `bun run db:generate`), N+1 queries.
-6. **UI and state**: UI built from `@radix-ui/themes` (no raw `<button>`/`<input>` or ad-hoc
-   CSS where a Radix component or prop exists); every control has an accessible name.
-   Server data stays in TanStack Query (never copied into a Zustand store). Persisted client
-   state uses Zustand + `persist` in `<feature>.store.ts`, with a stable storage key.
-7. **Conventions and clarity**: feature-folder layout, naming, dead code, needless
-   complexity. Only flag what a reviewer would really ask to change.
+3. **Contract and errors**: §9–11. The API and the web app agree on shapes.
+4. **Tests**: §20. New behaviour is tested, unhappy paths included. Tests assert behaviour,
+   not implementation details.
+5. **Data**: §12. A schema change without a migration is a blocker.
+6. **Web**: §13–19 (state, data fetching, Radix UI, forms, errors, performance, accessibility).
+7. **House style**: rules 1–5. Check each rule against the diff.
+8. **Clarity**: §6–8 (principles, naming, types), dead code, needless complexity. Only flag
+   what a reviewer would really ask to change.
 
 Do not report formatting or lint issues: Prettier and ESLint run automatically.
 

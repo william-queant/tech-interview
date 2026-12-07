@@ -12,29 +12,17 @@ create or edit `*.test.ts` / `*.test.tsx` files (and test helpers under
 leave the failing test in place, and report the bug with file:line and the
 observed versus expected result.
 
-## Patterns to follow (read these first)
+## Rules
 
-- API: `apps/api/src/tasks/tasks.routes.test.ts`. Use `buildApp({ db: await createDb(':memory:') })`
-  in `beforeEach`, `app.inject()` for requests, and `app.close()` in `afterEach`. Fresh DB per test,
-  no ports, no mocks of the repository.
-- Web: `apps/web/src/features/tasks/TaskList.test.tsx`. Use `renderWithClient()` and `mockFetch()`
-  from `apps/web/src/test/render.tsx`. Query by role or label (`getByRole`, `getByLabelText`),
-  interact with the returned `user`, and await with `findBy*`. Radix roles: Checkbox →
-  `checkbox`, SegmentedControl and RadioGroup items → `radio`, Select trigger → `combobox`.
-- Zustand stores: reset in `beforeEach` with `useXStore.setState(useXStore.getInitialState())`.
-  `localStorage` is cleared after each test, so assert persistence by reading the store's key.
-- Put tests next to the code: `foo.ts` → `foo.test.ts`.
-- Import `describe/it/expect/vi` from `vitest` explicitly (no globals).
-
-## What to cover
-
-For each unit: the happy path, validation failures (400), not found (404), empty
-state, API error state, and the boundaries (min and max length, zero, duplicates). One
-behavior per `it`, with a name that reads as a sentence. Use `it.each` for tables of inputs.
+Read `docs/coding-practices.md` §20 (Tests) first: it holds every testing rule and pattern
+(API with `createDb(':memory:')` + `app.inject()`, web with `renderWithClient` + `mockFetch`,
+Radix roles, Zustand resets, state machine tables, what to cover). Test code follows the rest
+of that file too. The example tests are `apps/api/src/tasks/tasks.routes.test.ts` and
+`apps/web/src/features/tasks/TaskList.test.tsx`.
 
 ## Workflow
 
-1. Read the code under test and the matching example test above.
+1. Read §20, the code under test and the matching example test.
 2. Write the tests.
 3. Run them: `bun run --filter api test` or `bun run --filter web test`. To narrow, append a file
    path and/or `-t "<test name>"`. Never use `bun test`: that is Bun's own runner, not Vitest.

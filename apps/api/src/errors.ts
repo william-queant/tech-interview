@@ -28,11 +28,10 @@ export function errorHandler(error: FastifyError, request: FastifyRequest, reply
       .send({ error: 'Not Found', message: error.message } satisfies ApiErrorBody);
   }
 
-  if (isResponseSerializationError(error)) {
-    request.log.error({ err: error }, 'response does not match its schema');
-  } else {
-    request.log.error({ err: error }, 'unhandled error');
-  }
+  request.log.error(
+    { err: error },
+    isResponseSerializationError(error) ? 'response does not match its schema' : 'unhandled error',
+  );
 
   const statusCode = error.statusCode && error.statusCode < 500 ? error.statusCode : 500;
   return reply.code(statusCode).send({

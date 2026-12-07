@@ -13,6 +13,18 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       '@typescript-eslint/consistent-type-imports': 'error',
+      // House style, see docs/coding-practices.md
+      'no-nested-ternary': 'error',
+      'prefer-spread': 'error',
+      'prefer-object-spread': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'IfStatement[alternate]',
+          message:
+            'No else / else if: use a lookup object, a switch or one ternary (docs/coding-practices.md).',
+        },
+      ],
     },
   },
   {

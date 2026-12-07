@@ -44,9 +44,9 @@ pixel-perfect one in 30.
 1. Read `skill://figma/figma-design-to-code/SKILL.md` (mandatory before `get_design_context`).
 2. Call `get_design_context` with the `nodeId` from the URL (`1-2` → `1:2`),
    `clientFrameworks: "react"` and `clientLanguages: "typescript"`.
-3. The returned code is a **reference**, not code to paste. Rebuild it with the repo conventions:
-   `@radix-ui/themes` components, a feature folder, hooks in `<feature>.api.ts`, persisted client
-   state in `<feature>.store.ts`, and tests (see `CLAUDE.md`).
+3. The returned code is a **reference**, not code to paste. Rebuild it in a feature folder
+   (layout in `CLAUDE.md`), following `docs/coding-practices.md`, above all §13–19 (web) and
+   §20 (tests).
 4. Map the kit to code one to one:
 
 | Figma (Radix kit)         | Code (`@radix-ui/themes`)                                                                        |
@@ -67,6 +67,6 @@ pixel-perfect one in 30.
 | Icons                     | `@radix-ui/react-icons` (same names as the Figma Radix Icons set)                                |
 
 5. **Tokens.** Spacing props follow the space scale `1`–`9` (4, 8, 12, 16, 24, 32, 40, 48, 64 px).
-   Colors use Radix scale names (`color="red"`, `"gray"`, …). Set the accent, gray, radius and
-   scaling once in `<Theme>` (`apps/web/src/main.tsx`) so they match the kit.
+   Colors use Radix scale names (`color="red"`, `"gray"`, …). Check that `<Theme>` in
+   `apps/web/src/main.tsx` matches the kit's accent, gray, radius and scaling (§15).
 6. Finish with `bun run check`, then suggest `/pipeline`.

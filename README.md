@@ -27,9 +27,13 @@ apps/
     drizzle/        generated SQL migrations
   web/            React 19 + Vite + TanStack Query + Radix Themes + Zustand
     src/lib/api.ts         typed fetch wrapper
-    src/features/tasks/    query hooks, Zustand store (persisted filter), component, tests
+    src/components/        shared components (root ErrorBoundary)
+    src/features/tasks/    query hooks, Zustand store (persisted filter), components, tests
 packages/
   shared/         Zod schemas + types: the API contract used by both apps
+docs/
+  coding-practices.md      house style (see below)
+.claude/          Claude Code hooks, skills and agents (see below)
 ```
 
 Request flow: `TaskList form → useCreateTask → POST /api/tasks → Zod validation → repository → SQLite`.
@@ -65,3 +69,32 @@ Mirror the `tasks` feature, from the contract outward:
 4. Query hooks + component + tests in `apps/web/src/features/<feature>/`
 
 In Claude Code, `/new-feature <name> [field:type ...]` does this end to end.
+
+## Coding practices
+
+Every coding rule lives in one file, [docs/coding-practices.md](docs/coding-practices.md):
+
+- **House style:** state machines for anything with a lifecycle; early returns and never
+  `else` (one ternary, or a lookup object with a `??` default); spread, never mutating shared
+  data; array chains, with long or heavy chains folded into one `reduce`; small, explicit code.
+- **General, API, web and test rules:** naming, types, errors, REST, database, state, data
+  fetching, Radix UI, forms, performance, accessibility, tests.
+
+ESLint enforces part of the house style: no `else`, no nested ternaries, spread over
+`Object.assign`/`.apply`. The `code-reviewer` agent checks the rest.
+
+## Claude Code: skills and agents
+
+| Type it               | What it does                                                        |
+| --------------------- | ------------------------------------------------------------------- |
+| `/new-feature <name>` | Full-stack feature (schema, DB, API, UI, tests), mirroring `tasks`  |
+| `/mockup`             | Design a screen in Figma with Radix, or build a Figma frame in code |
+| `/pipeline`           | Checks, code review, then a commit. Only you can start it           |
+| `/walkthrough`        | Talking points to explain the changes. Only you can start it        |
+
+Claude also uses two agents: `code-reviewer` (read-only review of the diff) and `test-writer`
+(writes and runs tests, never touches production code). Ask for them in plain words: "review my
+changes", "write tests for X".
+
+`CLAUDE.md` is the map (layout, commands, automation). Skills are procedures and agents are
+roles: they point to sections of `docs/coding-practices.md` and never repeat its rules.

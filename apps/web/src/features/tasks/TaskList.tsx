@@ -17,17 +17,67 @@ import { useState, type FormEvent } from 'react';
 import { useCreateTask, useDeleteTask, useTasks, useUpdateTask } from './tasks.api';
 import { TASK_FILTERS, useTasksUiStore, type TaskFilter } from './tasks.store';
 
-const FILTER_LABELS: Record<TaskFilter, string> = { all: 'All', active: 'Active', done: 'Done' };
-
-const matchesFilter = (task: Task, filter: TaskFilter) =>
-  filter === 'all' || (filter === 'done' ? task.done : !task.done);
+const FILTERS: Record<TaskFilter, { label: string; matches: (task: Task) => boolean }> = {
+  all: { label: 'All', matches: () => true },
+  active: { label: 'Active', matches: (task) => !task.done },
+  done: { label: 'Done', matches: (task) => task.done },
+};
 
 export function TaskList() {
-  const tasks = useTasks();
-  const createTask = useCreateTask();
-  const updateTask = useUpdateTask();
-  const deleteTask = useDeleteTask();
   const { filter, setFilter } = useTasksUiStore();
+
+  return (
+    <Flex direction="column" gap="4">
+      <NewTaskForm />
+
+      <SegmentedControl.Root value={filter} onValueChange={(v) => setFilter(v as TaskFilter)}>
+        {TASK_FILTERS.map((f) => (
+          <SegmentedControl.Item key={f} value={f}>
+            {FILTERS[f].label}
+          </SegmentedControl.Item>
+        ))}
+      </SegmentedControl.Root>
+
+      <TaskListContent filter={filter} />
+    </Flex>
+  );
+}
+
+/** Picks one view: loading, error, empty or the list (early returns, main path last). */
+function TaskListContent({ filter }: { filter: TaskFilter }) {
+  const tasks = useTasks();
+
+  if (tasks.isPending) {
+    return (
+      <Flex align="center" gap="2">
+        <Spinner /> <Text color="gray">Loading…</Text>
+      </Flex>
+    );
+  }
+  if (tasks.isError) {
+    return <ErrorCallout message={`Could not load tasks: ${tasks.error.message}`} />;
+  }
+
+  const visibleTasks = tasks.data.filter(FILTERS[filter].matches);
+  if (visibleTasks.length === 0) {
+    return <Text color="gray">{tasks.data.length === 0 ? 'No tasks yet.' : 'Nothing here.'}</Text>;
+  }
+
+  return (
+    <Card>
+      <Flex asChild direction="column" gap="3">
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {visibleTasks.map((task) => (
+            <TaskRow key={task.id} task={task} />
+          ))}
+        </ul>
+      </Flex>
+    </Card>
+  );
+}
+
+function NewTaskForm() {
+  const createTask = useCreateTask();
   const [title, setTitle] = useState('');
   const [formError, setFormError] = useState<string>();
 
@@ -42,10 +92,8 @@ export function TaskList() {
     createTask.mutate(parsed.data, { onSuccess: () => setTitle('') });
   }
 
-  const visibleTasks = tasks.data?.filter((task) => matchesFilter(task, filter));
-
   return (
-    <Flex direction="column" gap="4">
+    <>
       <form onSubmit={handleSubmit}>
         <Flex gap="2">
           <Box flexGrow="1">
@@ -67,60 +115,38 @@ export function TaskList() {
           </Text>
         )}
       </form>
-
       {createTask.isError && <ErrorCallout message={createTask.error.message} />}
-      {tasks.isError && <ErrorCallout message={`Could not load tasks: ${tasks.error.message}`} />}
+    </>
+  );
+}
 
-      <SegmentedControl.Root value={filter} onValueChange={(v) => setFilter(v as TaskFilter)}>
-        {TASK_FILTERS.map((f) => (
-          <SegmentedControl.Item key={f} value={f}>
-            {FILTER_LABELS[f]}
-          </SegmentedControl.Item>
-        ))}
-      </SegmentedControl.Root>
+function TaskRow({ task }: { task: Task }) {
+  const updateTask = useUpdateTask();
+  const deleteTask = useDeleteTask();
 
-      {tasks.isPending && (
-        <Flex align="center" gap="2">
-          <Spinner /> <Text color="gray">Loading…</Text>
-        </Flex>
-      )}
-      {visibleTasks?.length === 0 && (
-        <Text color="gray">{tasks.data?.length === 0 ? 'No tasks yet.' : 'Nothing here.'}</Text>
-      )}
-
-      {visibleTasks && visibleTasks.length > 0 && (
-        <Card>
-          <Flex asChild direction="column" gap="3">
-            <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-              {visibleTasks.map((task) => (
-                <Flex asChild key={task.id} align="center" gap="3">
-                  <li>
-                    <Checkbox
-                      aria-label={`Mark "${task.title}" as done`}
-                      checked={task.done}
-                      onCheckedChange={() => updateTask.mutate({ id: task.id, done: !task.done })}
-                    />
-                    <Text
-                      color={task.done ? 'gray' : undefined}
-                      style={{ flex: 1, textDecoration: task.done ? 'line-through' : undefined }}
-                    >
-                      {task.title}
-                    </Text>
-                    <IconButton
-                      variant="ghost"
-                      color="gray"
-                      aria-label={`Delete "${task.title}"`}
-                      onClick={() => deleteTask.mutate(task.id)}
-                    >
-                      <TrashIcon />
-                    </IconButton>
-                  </li>
-                </Flex>
-              ))}
-            </ul>
-          </Flex>
-        </Card>
-      )}
+  return (
+    <Flex asChild align="center" gap="3">
+      <li>
+        <Checkbox
+          aria-label={`Mark "${task.title}" as done`}
+          checked={task.done}
+          onCheckedChange={() => updateTask.mutate({ id: task.id, done: !task.done })}
+        />
+        <Text
+          color={task.done ? 'gray' : undefined}
+          style={{ flex: 1, textDecoration: task.done ? 'line-through' : undefined }}
+        >
+          {task.title}
+        </Text>
+        <IconButton
+          variant="ghost"
+          color="gray"
+          aria-label={`Delete "${task.title}"`}
+          onClick={() => deleteTask.mutate(task.id)}
+        >
+          <TrashIcon />
+        </IconButton>
+      </li>
     </Flex>
   );
 }
