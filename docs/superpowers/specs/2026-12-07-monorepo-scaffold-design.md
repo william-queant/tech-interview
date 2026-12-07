@@ -16,7 +16,8 @@ automatic formatting, linting, type checking, unit tests and code review.
 | Backend      | Fastify 5 + TypeScript, run with `bun --watch` (from the repo root, to watch `shared`)   | Light, fast to write live, no TS build step                    |
 | Validation   | Zod schemas in `packages/shared`, Fastify Zod type provider                              | One schema validates the API and types the UI                  |
 | Database     | SQLite via libsql + Drizzle ORM                                                          | No Docker, prebuilt Windows binaries, Postgres later if needed |
-| Frontend     | React 19 + Vite + TanStack Query + Tailwind v4                                           | Common, fast to style and fetch                                |
+| Frontend     | React 19 + Vite + TanStack Query + Radix Themes (+ Radix Icons)                          | Matches the user's Figma Radix kit one to one                  |
+| Client state | Zustand + `persist` for state that survives reloads; server data stays in TanStack Query | User's choice; small, explainable                              |
 | Tests        | Vitest everywhere; `app.inject()` + in-memory DB for the API; Testing Library for the UI | Fast, no ports, no shared state                                |
 | Out of scope | Auth, Docker, deployment                                                                 | Too slow to set up live                                        |
 

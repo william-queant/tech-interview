@@ -30,9 +30,12 @@ assumption in one line. Do not stop to ask unless the request is ambiguous.
 6. Run `bun run --filter api test` until green.
 7. **Web data hooks**: `apps/web/src/features/<name>/<name>.api.ts` (TanStack Query,
    invalidate the list query on every mutation).
-8. **Web UI**: `apps/web/src/features/<name>/<Name>List.tsx` and its
+8. **Web UI**: `apps/web/src/features/<name>/<Name>List.tsx`, built only with
+   `@radix-ui/themes` components and `@radix-ui/react-icons` (mirror `TaskList.tsx`), and its
    `<Name>List.test.tsx` (use `renderWithClient` + `mockFetch`). Mount the component in
-   `apps/web/src/App.tsx`.
+   `apps/web/src/App.tsx`. If a Figma frame exists for it, follow `/mockup` Mode B.
+   If the UI needs client state that survives a reload (filter, sort, preference, draft), add
+   `<name>.store.ts` with Zustand + `persist` (mirror `tasks.store.ts`), and reset it in the tests.
 9. Run `bun run check` and fix until green.
 
 ## Done means

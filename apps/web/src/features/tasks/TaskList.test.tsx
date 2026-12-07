@@ -1,8 +1,9 @@
 import type { Task } from '@app/shared';
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { mockFetch, renderWithClient } from '../../test/render';
 import { TaskList } from './TaskList';
+import { useTasksUiStore } from './tasks.store';
 
 const task = (overrides: Partial<Task> = {}): Task => ({
   id: 1,
@@ -13,6 +14,9 @@ const task = (overrides: Partial<Task> = {}): Task => ({
 });
 
 describe('TaskList', () => {
+  // Zustand stores are module singletons: reset them between tests.
+  beforeEach(() => useTasksUiStore.setState(useTasksUiStore.getInitialState()));
+
   it('shows the tasks returned by the API', async () => {
     mockFetch({ 'GET /api/tasks': () => ({ body: [task(), task({ id: 2, title: 'Ship it' })] }) });
     renderWithClient(<TaskList />);
@@ -67,6 +71,37 @@ describe('TaskList', () => {
     });
     renderWithClient(<TaskList />);
 
-    expect(await screen.findByText(/Could not load tasks: Boom/)).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load tasks: Boom');
+  });
+
+  it('marks a task as done', async () => {
+    const fetchMock = mockFetch({
+      'GET /api/tasks': () => ({ body: [task()] }),
+      'PATCH /api/tasks/1': () => ({ body: task({ done: true }) }),
+    });
+    const { user } = renderWithClient(<TaskList />);
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Mark "Write tests" as done' }));
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/tasks/1',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ done: true }) }),
+    );
+  });
+
+  it('filters by status and persists the choice', async () => {
+    mockFetch({
+      'GET /api/tasks': () => ({ body: [task(), task({ id: 2, title: 'Ship it', done: true })] }),
+    });
+    const { user } = renderWithClient(<TaskList />);
+    await screen.findByText('Write tests');
+
+    await user.click(screen.getByRole('radio', { name: 'Done' }));
+
+    expect(screen.queryByText('Write tests')).not.toBeInTheDocument();
+    expect(screen.getByText('Ship it')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('tasks-ui')!)).toMatchObject({
+      state: { filter: 'done' },
+    });
   });
 });

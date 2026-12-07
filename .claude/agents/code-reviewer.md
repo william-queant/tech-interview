@@ -34,7 +34,11 @@ depends on it: a finding you have not verified in the code is not a finding.
    state, API error). Tests assert behavior, not implementation details.
 5. **Data**: schema change without a migration in `apps/api/drizzle/`
    (run `bun run db:generate`), N+1 queries.
-6. **Conventions and clarity**: feature-folder layout, naming, dead code, needless
+6. **UI and state**: UI built from `@radix-ui/themes` (no raw `<button>`/`<input>` or ad-hoc
+   CSS where a Radix component or prop exists); every control has an accessible name.
+   Server data stays in TanStack Query (never copied into a Zustand store). Persisted client
+   state uses Zustand + `persist` in `<feature>.store.ts`, with a stable storage key.
+7. **Conventions and clarity**: feature-folder layout, naming, dead code, needless
    complexity. Only flag what a reviewer would really ask to change.
 
 Do not report formatting or lint issues: Prettier and ESLint run automatically.

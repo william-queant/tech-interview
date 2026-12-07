@@ -19,7 +19,10 @@ observed versus expected result.
   no ports, no mocks of the repository.
 - Web: `apps/web/src/features/tasks/TaskList.test.tsx`. Use `renderWithClient()` and `mockFetch()`
   from `apps/web/src/test/render.tsx`. Query by role or label (`getByRole`, `getByLabelText`),
-  interact with the returned `user`, and await with `findBy*`.
+  interact with the returned `user`, and await with `findBy*`. Radix roles: Checkbox →
+  `checkbox`, SegmentedControl and RadioGroup items → `radio`, Select trigger → `combobox`.
+- Zustand stores: reset in `beforeEach` with `useXStore.setState(useXStore.getInitialState())`.
+  `localStorage` is cleared after each test, so assert persistence by reading the store's key.
 - Put tests next to the code: `foo.ts` → `foo.test.ts`.
 - Import `describe/it/expect/vi` from `vitest` explicitly (no globals).
 

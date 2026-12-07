@@ -1,10 +1,15 @@
+import { Container, Heading, Section } from '@radix-ui/themes';
 import { TaskList } from './features/tasks/TaskList';
 
 export function App() {
   return (
-    <main className="mx-auto max-w-xl p-6">
-      <h1 className="mb-6 text-2xl font-semibold">Tasks</h1>
-      <TaskList />
-    </main>
+    <Container size="2" px="4">
+      <Section size="2">
+        <Heading as="h1" size="7" mb="5">
+          Tasks
+        </Heading>
+        <TaskList />
+      </Section>
+    </Container>
   );
 }

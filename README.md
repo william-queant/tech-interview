@@ -25,9 +25,9 @@ apps/
     src/db/         schema + client (migrations applied at startup)
     src/tasks/      feature folder: repository, routes, tests
     drizzle/        generated SQL migrations
-  web/            React 19 + Vite + TanStack Query + Tailwind v4
+  web/            React 19 + Vite + TanStack Query + Radix Themes + Zustand
     src/lib/api.ts         typed fetch wrapper
-    src/features/tasks/    query hooks, component, tests
+    src/features/tasks/    query hooks, Zustand store (persisted filter), component, tests
 packages/
   shared/         Zod schemas + types: the API contract used by both apps
 ```
